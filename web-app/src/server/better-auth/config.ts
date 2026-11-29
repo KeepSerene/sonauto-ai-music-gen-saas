@@ -64,18 +64,24 @@ export const auth = betterAuth({
     sendOnSignIn: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
+      const displayName = user.name?.trim() || "there";
       const htmlContent = getVerificationEmailHtml({
-        name: user.name ?? "there",
-        url: url,
+        name: displayName,
+        url,
         appUrl: env.NEXT_PUBLIC_APP_URL,
       });
 
-      void mailer.sendMail({
-        from: `"Sonauto" <${env.GMAIL_USER}>`,
-        to: user.email,
-        subject: "Verify your Sonauto email",
-        html: htmlContent,
-      });
+      void mailer
+        .sendMail({
+          from: `"Sonauto" <${env.GMAIL_USER}>`,
+          to: user.email,
+          subject: "Verify your Sonauto email",
+          html: htmlContent,
+          text: `Hi ${displayName},\n\nThanks for signing up! Your 10 free credits are ready — confirm your account to start generating your first track:\n\n${url}\n\nIf you didn't create a Sonauto account, you can safely delete this email.`,
+        })
+        .catch((err) => {
+          console.error("[Email] Failed to send verification email:", err);
+        });
     },
   },
   plugins: [
